@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f1b">
+  <meta name="description" content="Orbit Studio: centro de trabajo local para agentes y herramientas REA.">
+  <title>Orbit Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Orbit Studio inicio">
+        <span class="brand-mark">O</span>
+        <span><strong>ORBIT</strong><small>STUDIO</small></span>
+      </a>
+      <div class="workspace-label">ESPACIO DE TRABAJO</div>
+      <button class="nav-item active" data-view="overview"><span>◈</span> Panel principal</button>
+      <button class="nav-item" data-view="agents"><span>✳</span> Agentes REA</button>
+      <button class="nav-item" data-view="tools"><span>⌘</span> Herramientas MCP</button>
+      <button class="nav-item" data-view="projects"><span>▧</span> Proyectos</button>
+      <div class="sidebar-bottom">
+        <div class="engine-card">
+          <span class="status-dot" id="side-dot"></span>
+          <div><strong>Motor REA</strong><small id="side-status">Sin conectar</small></div>
+        </div>
+        <div class="version">ORBIT STUDIO <span>v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">Workspace <span>/</span> <strong id="page-name">Panel principal</strong></div>
+        <div class="top-actions">
+          <span class="connection"><i id="top-dot"></i><span id="top-status">Comprobando motor</span></span>
+          <button class="avatar" title="Orbit Studio">O</button>
+        </div>
+      </header>
+
+      <section class="page active" id="view-overview">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">TU CENTRO DE DESARROLLO</div>
+            <h1>Construye algo <span>extraordinario.</span></h1>
+            <p>Coordina herramientas REA, inspecciona proyectos y prepara tu flujo de desarrollo desde un solo lugar.</p>
+          </div>
+          <div class="orbit-art" aria-hidden="true"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-core">O</div></div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-icon cyan">⌘</span><div><small>Herramientas MCP</small><strong id="tool-count">—</strong><em>Descubiertas desde REA</em></div></article>
+          <article class="stat-card"><span class="stat-icon violet">✳</span><div><small>Motor de agentes</small><strong id="engine-state">Desconectado</strong><em id="engine-detail">Esperando conexión</em></div></article>
+          <article class="stat-card"><span class="stat-icon blue">▧</span><div><small>Proyectos locales</small><strong>0</strong><em>Conecta un workspace en próximas versiones</em></div></article>
+        </div>
+
+        <div class="section-heading"><div><h2>Centro de operaciones</h2><p>Accede a las funciones principales de Orbit Studio.</p></div><span class="live-tag"><i></i> LOCAL</span></div>
+        <div class="action-grid">
+          <button class="action-card" data-go="agents"><span class="action-icon purple">✳</span><strong>Agentes REA</strong><p>Explora las herramientas disponibles para análisis e inspección.</p><b>Explorar agentes <span>↗</span></b></button>
+          <button class="action-card" data-go="tools"><span class="action-icon teal">⌘</span><strong>Explorador MCP</strong><p>Consulta esquemas y ejecuta herramientas REA de forma controlada.</p><b>Abrir herramientas <span>↗</span></b></button>
+          <button class="action-card" data-go="projects"><span class="action-icon blue">▧</span><strong>Proyectos</strong><p>Prepara el espacio de trabajo para tus aplicaciones y código.</p><b>Ver proyectos <span>↗</span></b></button>
+        </div>
+        <div class="notice"><span>ⓘ</span><div><strong>Conexión real, sin simulaciones</strong><p>La interfaz consulta el servidor MCP local de REA. Si el motor no está compilado o no puede arrancar, Orbit Studio mostrará el error en lugar de inventar agentes o resultados.</p></div></div>
+      </section>
+
+      <section class="page" id="view-agents">
+        <div class="page-intro"><div class="eyebrow">MOTOR DE AGENTES</div><h1>Agentes y capacidades</h1><p>Capacidades publicadas por el motor REA. La disponibilidad depende de las herramientas que el servidor MCP exponga.</p></div>
+        <div class="agent-banner"><div class="agent-symbol">✳</div><div><strong>REA Agent Engine</strong><p>Motor local de herramientas y análisis. No requiere que la interfaz finja una respuesta de IA.</p></div><span id="agent-engine-badge" class="pill">No conectado</span></div>
+        <div class="section-heading"><div><h2>Áreas de trabajo</h2><p>Perfiles de uso; no son modelos de IA independientes.</p></div></div>
+        <div class="agent-grid">
+          <article class="agent-card"><span class="agent-icon purple">⌕</span><h3>Analista de aplicaciones</h3><p>Inspección de aplicaciones, estructura y comportamiento con las herramientas compatibles de REA.</p><span class="capability">Análisis e inspección</span></article>
+          <article class="agent-card"><span class="agent-icon teal">▣</span><h3>Inspector Android</h3><p>Explora capacidades Android disponibles en el motor. No promete compilar APKs por sí solo.</p><span class="capability">Android / APK</span></article>
+          <article class="agent-card"><span class="agent-icon blue">⌘</span><h3>Auditor de código</h3><p>Utiliza las herramientas expuestas por MCP para investigar y revisar proyectos.</p><span class="capability">Código y diagnóstico</span></article>
+        </div>
+        <div class="notice"><span>ⓘ</span><div><strong>Importante</strong><p>Estos perfiles organizan el trabajo. La ejecución real se realiza mediante herramientas REA; para conversación autónoma con un modelo de lenguaje hará falta configurar un proveedor de IA en una siguiente etapa.</p></div></div>
+      </section>
+
+      <section class="page" id="view-tools">
+        <div class="page-intro"><div class="eyebrow">MODEL CONTEXT PROTOCOL</div><h1>Herramientas MCP</h1><p>Lista en vivo de herramientas que el servidor REA publica y consola para probarlas.</p></div>
+        <div class="tools-layout">
+          <div class="tool-list-panel">
+            <div class="panel-title"><strong>Catálogo de herramientas</strong><button class="subtle-button" id="refresh-tools">↻ Actualizar</button></div>
+            <div id="tools-list" class="tools-list"><div class="empty-state">Conectando con REA…</div></div>
+          </div>
+          <div class="tool-detail-panel">
+            <div class="panel-title"><strong id="selected-tool-title">Selecciona una herramienta</strong><span class="pill" id="selected-tool-tag">MCP</span></div>
+            <p class="tool-description" id="selected-tool-description">Elige una herramienta del catálogo para revisar su descripción y esquema.</p>
+            <label for="tool-args">Argumentos JSON</label>
+            <textarea id="tool-args" spellcheck="false">{}</textarea>
+            <button class="primary-button" id="run-tool" disabled>Ejecutar herramienta <span>→</span></button>
+            <div class="result-heading">Resultado</div>
+            <pre id="tool-result" class="tool-result">Los resultados reales aparecerán aquí.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="view-projects">
+        <div class="page-intro"><div class="eyebrow">WORKSPACE</div><h1>Proyectos</h1><p>El área de proyectos se conectará al editor, sistema de archivos y compilador en etapas posteriores.</p></div>
+        <div class="project-empty"><div class="project-empty-icon">▧</div><h2>Prepara tu primer proyecto</h2><p>La siguiente etapa añadirá un workspace seguro, editor de archivos, plantillas Android y ejecución de Gradle.</p><span class="pill">En desarrollo</span></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "orbit-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interfaz local de Orbit Studio para operar herramientas REA mediante MCP.",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "check": "node --check server.mjs && node --check public/app.js"
+  }
+}
