@@ -13,6 +13,7 @@ const staticFiles = new Map([
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/native-config.js", ["native-config.js", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
+  ["/orbit-logo.svg", ["orbit-logo.svg", "image/svg+xml"]],
 ]);
 
 class ReaMcpBridge {
@@ -200,12 +201,23 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "GET" && url.pathname === "/api/health") {
-    return sendJson(response, 200, {
-      app: "Orbit Studio",
-      version: "0.1.0",
-      engine: bridge.status(),
-      runtime: process.version,
-    });
+    try {
+      // La comprobación inicial valida también el motor MCP, no solo el servidor HTTP.
+      await bridge.connect();
+      return sendJson(response, 200, {
+        app: "Orbit Studio",
+        version: "0.1.0",
+        engine: bridge.status(),
+        runtime: process.version,
+      });
+    } catch (error) {
+      return sendJson(response, 503, {
+        app: "Orbit Studio",
+        error: error.message,
+        engine: bridge.status(),
+        runtime: process.version,
+      });
+    }
   }
 
   if (request.method === "GET" && url.pathname === "/api/skills") {
@@ -274,7 +286,7 @@ const server = createServer(async (request, response) => {
 
 server.listen(port, host, () => {
   process.stdout.write(`Orbit Studio disponible en http://${host}:${port}\n`);
-  process.stdout.write("El motor REA se conectará cuando se consulten las herramientas.\n");
+  process.stdout.write("El motor REA se inicializa al verificar la conexión de Orbit Studio.\n");
 });
 
 function shutdown() {
