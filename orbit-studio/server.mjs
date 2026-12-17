@@ -10,7 +10,7 @@ const host = process.env.ORBIT_HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 4173);
 const staticFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
-  ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
+  ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],\n  ["/native-config.js", ["native-config.js", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
 ]);
 
