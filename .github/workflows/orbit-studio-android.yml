@@ -26,8 +26,14 @@ jobs:
       - name: Build debug APK
         working-directory: orbit-studio/android
         run: gradle --no-daemon assembleDebug
-      - name: Verify APK exists
-        run: test -s orbit-studio/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK package and bundled interface
+        run: |
+          apk=orbit-studio/android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -t "$apk"
+          unzip -l "$apk" | grep -q 'assets/index.html'
+          unzip -l "$apk" | grep -q 'assets/native-config.js'
+          aapt dump badging "$apk" | grep -q 'package: name=\x27dev.orbitstudio\x27'
       - uses: actions/upload-artifact@v4
         with:
           name: orbit-studio-debug-apk
