@@ -34,17 +34,20 @@ jobs:
       - name: Smoke test local server, REA skills, and real MCP tools
         shell: bash
         run: |
-          node orbit-studio/server.mjs > /tmp/orbit-studio.log 2>&1 &
+          ORBIT_API_TOKEN=ci-test-token node orbit-studio/server.mjs > /tmp/orbit-studio.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in {1..40}; do
-            if curl -fsS http://127.0.0.1:4173/api/health > /tmp/orbit-health.json; then
+            if curl -fsS http://127.0.0.1:4173/healthz > /tmp/orbit-ready.json; then
               break
             fi
             sleep 1
           done
+          code=$(curl -sS -o /tmp/orbit-unauth.json -w "%{http_code}" http://127.0.0.1:4173/api/health)
+          test "$code" = "401"
+          curl -fsS -H "Authorization: Bearer ci-test-token" http://127.0.0.1:4173/api/health > /tmp/orbit-health.json
           node -e "const x=JSON.parse(require('fs').readFileSync('/tmp/orbit-health.json')); if(x.app!=='Orbit Studio') process.exit(1)"
-          curl -fsS http://127.0.0.1:4173/api/skills > /tmp/orbit-skills.json
+          curl -fsS -H "Authorization: Bearer ci-test-token" http://127.0.0.1:4173/api/skills > /tmp/orbit-skills.json
           node -e "const x=JSON.parse(require('fs').readFileSync('/tmp/orbit-skills.json')); if(!Array.isArray(x.skills)||x.skills.length<1) process.exit(1); console.log('REA skills:',x.skills.length)"
-          curl -fsS http://127.0.0.1:4173/api/tools > /tmp/orbit-tools.json
+          curl -fsS -H "Authorization: Bearer ci-test-token" http://127.0.0.1:4173/api/tools > /tmp/orbit-tools.json
           node -e "const x=JSON.parse(require('fs').readFileSync('/tmp/orbit-tools.json')); if(!Array.isArray(x.tools)||x.tools.length<1) process.exit(1); console.log('REA MCP tools:',x.tools.length)"
