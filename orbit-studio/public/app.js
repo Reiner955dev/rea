@@ -18,6 +18,32 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
+const API_TOKEN_KEY = "orbit.api.token.session";
+
+async function apiFetch(url, options = {}) {
+  const send = () => {
+    const headers = new Headers(options.headers || {});
+    const token = sessionStorage.getItem(API_TOKEN_KEY);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return fetch(url, { ...options, headers, cache: options.cache || "no-store" });
+  };
+
+  let response = await send();
+  if (response.status !== 401) return response;
+
+  sessionStorage.removeItem(API_TOKEN_KEY);
+  const token = window.prompt("Orbit Studio necesita el token de acceso configurado en Render. Pégalo aquí. Se conservará solo durante esta sesión.");
+  if (!token?.trim()) return response;
+
+  sessionStorage.setItem(API_TOKEN_KEY, token.trim());
+  response = await send();
+  if (response.status === 401) {
+    sessionStorage.removeItem(API_TOKEN_KEY);
+    toast("Token incorrecto. Revisa el valor en Render e inténtalo de nuevo.");
+  }
+  return response;
+}
+
 function setConnection(connected, message) {
   $("#side-dot").classList.toggle("ok", connected);
   $("#top-dot").classList.toggle("ok", connected);
@@ -40,7 +66,7 @@ function showView(name) {
 
 async function health() {
   try {
-    const response = await fetch("/api/health", { cache: "no-store" });
+    const response = await apiFetch("/api/health", { cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       if (response.status === 401) throw new Error("Token incorrecto o ausente. Pulsa el botón de configuración para revisarlo.");
@@ -98,7 +124,7 @@ async function loadSkills() {
   if (!grid) return;
   grid.innerHTML = '<div class="empty-state">Leyendo skills reales del repositorio REA…</div>';
   try {
-    const response = await fetch("/api/skills");
+    const response = await apiFetch("/api/skills");
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "No se pudo leer el catálogo de skills.");
     state.skills = data.skills || [];
@@ -128,7 +154,7 @@ async function loadSkills() {
 async function loadTools() {
   $("#tools-list").innerHTML = '<div class="empty-state">Conectando con el servidor MCP REA…</div>';
   try {
-    const response = await fetch("/api/tools");
+    const response = await apiFetch("/api/tools");
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "No se pudo conectar con REA.");
     state.tools = data.tools || [];
@@ -161,7 +187,7 @@ async function runSelectedTool() {
   $("#run-tool").textContent = "Ejecutando…";
   $("#tool-result").textContent = "La herramienta está trabajando…";
   try {
-    const response = await fetch("/api/tools/call", {
+    const response = await apiFetch("/api/tools/call", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: state.selected.name, arguments: args }),
@@ -289,8 +315,21 @@ document.querySelectorAll("[data-view]").forEach(button => button.addEventListen
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
 $("#refresh-tools").addEventListener("click", loadTools);
 $("#reconfigure").addEventListener("click", () => {
-  if (window.OrbitNative?.reconfigure) window.OrbitNative.reconfigure();
-  else toast("La configuración del servidor se cambia desde la aplicación Android.");
+  if (window.OrbitNative?.reconfigure) {
+    window.OrbitNative.reconfigure();
+    return;
+  }
+  sessionStorage.removeItem(API_TOKEN_KEY);
+  const token = window.prompt("Pega el token de acceso configurado en Render. Se conservará solo durante esta sesión.");
+  if (token?.trim()) {
+    sessionStorage.setItem(API_TOKEN_KEY, token.trim());
+    health();
+    if ($("#view-tools").classList.contains("active")) loadTools();
+    if ($("#view-projects").classList.contains("active")) {
+      loadSkills();
+      loadTools();
+    }
+  }
 });
 $("#run-tool").addEventListener("click", runSelectedTool);
 health();
