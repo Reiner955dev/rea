@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'dev.orbitstudio'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'dev.orbitstudio'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    sourceSets {
+        main.assets.srcDirs = ["$projectDir/src/main/assets", "$projectDir/../../public"]
+    }
+}
