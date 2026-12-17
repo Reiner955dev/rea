@@ -90,7 +90,7 @@ public final class MainActivity extends Activity {
                 if (code != HttpURLConnection.HTTP_OK) {
                     if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
                         failure = "El token no es válido. Revisa el valor ORBIT_API_TOKEN en Render.";
-                    } else if (code == HttpURLConnection.HTTP_SERVICE_UNAVAILABLE) {
+                    } else if (code == 503) {
                         failure = "El servidor respondió, pero el motor REA no pudo iniciar. HTTP 503.";
                     } else {
                         failure = "El servidor respondió con HTTP " + code + ". Revisa la URL y vuelve a intentarlo.";
