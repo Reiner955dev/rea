@@ -13,6 +13,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.text.InputType;
 
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -20,7 +22,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public final class MainActivity extends Activity {
-    private static final String DEFAULT_API_BASE = "https://orbit-studio-rea-uyxz.onrender.com";
+    private static final String DEFAULT_API_BASE = "http://127.0.0.1:4173";
     private android.content.SharedPreferences prefs;
     private WebView webView;
     private String apiBase = DEFAULT_API_BASE;
@@ -31,8 +33,12 @@ public final class MainActivity extends Activity {
         prefs = getSharedPreferences("orbit_config", MODE_PRIVATE);
         apiBase = prefs.getString("api_base", DEFAULT_API_BASE);
         apiToken = prefs.getString("api_token", "");
-        if (apiToken.isEmpty()) showSetup();
-        else verifyAndLaunch(apiBase, apiToken);
+        verifyAndLaunch(apiBase, apiToken);
+    }
+
+    private boolean isLocalAddress(String value) {
+        return value.equals("http://127.0.0.1:4173") ||
+            value.equals("http://localhost:4173");
     }
 
     private void showSetup() {
@@ -41,17 +47,17 @@ public final class MainActivity extends Activity {
         int pad = (int)(20 * getResources().getDisplayMetrics().density);
         layout.setPadding(pad, pad, pad, pad);
         TextView help = new TextView(this);
-        help.setText("Orbit Studio ya tiene configurado su servidor seguro. Solo falta el token privado de Render. Puedes cambiar la URL si tu servidor es diferente.");
+        help.setText("Orbit Studio se conecta al motor REA que ejecutas localmente en Termux. Primero inicia el conector REA en Termux y después verifica esta dirección. No necesitas token para la conexión local.");
         layout.addView(help);
         EditText url = new EditText(this);
         url.setSingleLine(true);
-        url.setHint("https://tu-servidor.example.com");
+        url.setHint("http://127.0.0.1:4173");
         url.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
         url.setText(apiBase);
         layout.addView(url);
         EditText token = new EditText(this);
         token.setSingleLine(true);
-        token.setHint("Pega aquí ORBIT_API_TOKEN");
+        token.setHint("Token (solo si tu servidor lo requiere)");
         token.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         token.setText(apiToken);
         layout.addView(token);
@@ -60,8 +66,9 @@ public final class MainActivity extends Activity {
             .setPositiveButton("Verificar y conectar", (d, w) -> {
                 String enteredUrl = url.getText().toString().trim().replaceAll("/+$", "");
                 String enteredToken = token.getText().toString().trim();
-                if (!enteredUrl.startsWith("https://") || enteredToken.isEmpty()) {
-                    new AlertDialog.Builder(this).setMessage("Escribe una URL HTTPS y el token privado de Render.")
+                boolean local = isLocalAddress(enteredUrl);
+                if (!local && !(enteredUrl.startsWith("https://") && !enteredToken.isEmpty())) {
+                    new AlertDialog.Builder(this).setMessage("Usa http://127.0.0.1:4173 para Termux o una URL HTTPS con token para un servidor remoto.")
                         .setPositiveButton("Volver", (dialog, which) -> showSetup()).show();
                     return;
                 }
@@ -73,7 +80,7 @@ public final class MainActivity extends Activity {
 
     private void verifyAndLaunch(String enteredUrl, String enteredToken) {
         ProgressDialog progress = new ProgressDialog(this);
-        progress.setMessage("Verificando el servidor y el motor REA…");
+        progress.setMessage("Comprobando el servidor y el motor REA…");
         progress.setCancelable(false);
         progress.show();
         new Thread(() -> {
@@ -83,21 +90,31 @@ public final class MainActivity extends Activity {
                 URL endpoint = new URL(enteredUrl + "/api/health");
                 connection = (HttpURLConnection) endpoint.openConnection();
                 connection.setRequestMethod("GET");
-                connection.setRequestProperty("Authorization", "Bearer " + enteredToken);
-                connection.setConnectTimeout(20000);
+                if (!enteredToken.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + enteredToken);
+                connection.setConnectTimeout(5000);
                 connection.setReadTimeout(65000);
                 int code = connection.getResponseCode();
+                InputStream stream = code >= 200 && code < 400 ? connection.getInputStream() : connection.getErrorStream();
+                StringBuilder body = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                }
                 if (code != HttpURLConnection.HTTP_OK) {
-                    if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                        failure = "El token no es válido. Revisa el valor ORBIT_API_TOKEN en Render.";
-                    } else if (code == 503) {
-                        failure = "El servidor respondió, pero el motor REA no pudo iniciar. HTTP 503.";
-                    } else {
-                        failure = "El servidor respondió con HTTP " + code + ". Revisa la URL y vuelve a intentarlo.";
+                    failure = code == HttpURLConnection.HTTP_UNAUTHORIZED
+                        ? "El servidor rechazó el token. Revisa la configuración."
+                        : "El servidor respondió con HTTP " + code + ".";
+                } else {
+                    JSONObject data = new JSONObject(body.toString());
+                    JSONObject engine = data.optJSONObject("engine");
+                    if (engine == null || !engine.optBoolean("connected", false)) {
+                        failure = "El servidor responde, pero el motor REA no está conectado. Revisa Termux y sus mensajes.";
                     }
                 }
             } catch (Exception error) {
-                failure = "No se pudo contactar el servidor. Comprueba tu conexión a Internet y la URL HTTPS.";
+                failure = "No se pudo iniciar la conexión. Abre Termux, inicia Orbit Studio REA y vuelve a intentarlo. Detalle: " + error.getMessage();
             } finally {
                 if (connection != null) connection.disconnect();
             }
@@ -106,10 +123,11 @@ public final class MainActivity extends Activity {
                 if (progress.isShowing()) progress.dismiss();
                 if (isFinishing()) return;
                 if (result != null) {
-                    new AlertDialog.Builder(this).setTitle("No se pudo conectar")
+                    new AlertDialog.Builder(this).setTitle("REA todavía no está listo")
                         .setMessage(result)
                         .setPositiveButton("Reintentar", (d, w) -> verifyAndLaunch(enteredUrl, enteredToken))
-                        .setNegativeButton("Editar datos", (d, w) -> showSetup())
+                        .setNeutralButton("Configurar", (d, w) -> showSetup())
+                        .setNegativeButton("Salir", (d, w) -> finish())
                         .show();
                     return;
                 }
