@@ -1,51 +1,54 @@
-# Orbit Studio
+# Orbit Studio + REA en Android
 
-Interfaz local de Orbit Studio para operar el motor REA mediante su servidor MCP. Se mantiene en una rama separada para no modificar la rama principal del motor.
+Orbit Studio es la interfaz de control. REA es el motor MCP que publica las herramientas reales. En esta configuración el motor se ejecuta localmente en Android mediante Termux; no se necesita Render ni un token remoto.
 
-## Requisitos
+## Requisitos en Android
 
-- Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`.
-- Dependencias del repositorio REA instaladas.
-- Runtime compilado de REA (`dist/mcp/main.js`).
+- Android con Termux instalado desde F-Droid o el repositorio oficial de Termux.
+- Espacio libre y conexión a Internet para descargar dependencias.
+- La compilación de REA requiere Node.js compatible (el proyecto declara Node `^22.23.4 || ^24.22.1 || >=26.12.1`).
 
-## Preparar y ejecutar
+## Preparar REA en Termux
 
-Desde la raíz del repositorio:
+Abre Termux y ejecuta:
 
-```bash
+```sh
+pkg update && pkg upgrade
+pkg install git nodejs-lts python clang make pkg-config
+git clone --branch orbit-studio https://github.com/Reiner955dev/rea.git
+cd rea
 npm ci
-npm run compile
-npm run build:cached
-cd orbit-studio
-npm run check
-npm start
+npm run build:termux
+npm run compile:termux
 ```
 
-Abre `http://127.0.0.1:4173`.
+Si `npm run compile:termux` no existe en la versión de la rama o una dependencia nativa no compila en tu dispositivo, detente y comparte el error exacto; no sustituyas el motor por respuestas simuladas.
 
-La interfaz inicia el proceso local `node scripts/rea.mjs mcp` cuando se consulta el catálogo de herramientas. El backend implementa una conexión MCP por stdio, consulta `tools/list` y permite ejecutar `tools/call` para herramientas que el servidor realmente publique.
+## Iniciar el conector local
 
-## Seguridad y límites actuales
+Desde la carpeta raíz del repositorio:
 
-- El servidor escucha en `127.0.0.1` por defecto; no está expuesto a Internet.
-- No existe endpoint para ejecutar comandos arbitrarios del sistema.
-- Las llamadas se limitan a herramientas anunciadas por REA.
-- El backend no guarda credenciales; la app Android almacena la URL y el token localmente en las preferencias privadas del dispositivo.
-- Los perfiles de agente son categorías de trabajo, no modelos de lenguaje autónomos.
-- La conversación con un LLM, editor de archivos, administración de proyectos y compilación Gradle todavía no están integrados.
+```sh
+ORBIT_HOST=127.0.0.1 PORT=4173 node orbit-studio/server.mjs
+```
 
-## Licencia
+Mantén Termux abierto mientras uses Orbit Studio. El conector solo escucha en el propio dispositivo. La app comprueba `/api/health` y exige que el motor MCP REA esté conectado antes de abrir el panel.
 
-El motor REA mantiene su licencia MIT y avisos originales. Orbit Studio es una interfaz adicional dentro del fork; consulta también los avisos y licencias del repositorio.
+## Conectar la app Android
 
-## Aplicación Android
+La app usa por defecto `http://127.0.0.1:4173`. Inicia primero el comando anterior en Termux y luego abre Orbit Studio. No se requiere URL de Render ni token para el modo local.
 
-El proyecto Android está en `android/`. GitHub Actions compila un APK de depuración y lo publica como artefacto de la ejecución del workflow `Orbit Studio Android APK`.
+## Crear APK
 
-La app Android es un cliente WebView local que carga la interfaz incluida y se conecta al backend REA por HTTPS. En el primer inicio solicita la URL HTTPS del backend y el token `ORBIT_API_TOKEN`. No se debe publicar el token ni compartir el APK con el token incorporado.
+El workflow **Orbit Studio Android APK** compila el APK de depuración cuando se actualiza `orbit-studio/**` en la rama `orbit-studio`. El artefacto se descarga desde la ejecución de GitHub Actions; no es una publicación de GitHub Releases.
 
-## Backend remoto
+## GitHub Pages
 
-El archivo `render.yaml` define un servicio Node para el backend REA. Para desplegarlo, importa el Blueprint desde Render usando esta rama. Render genera `ORBIT_API_TOKEN`; consulta ese valor en la configuración privada del servicio y escríbelo en la app Android. El backend exige Bearer token en las rutas `/api/*` cuando esa variable está configurada. No uses HTTP público ni elimines la autenticación.
+GitHub Pages puede servir la interfaz estática, pero no puede ejecutar el proceso REA. Para usar el motor desde Android, el conector local de Termux debe estar iniciado. La app Android empaqueta la misma interfaz y se conecta al conector local.
 
-La compilación APK no incluye un motor REA autónomo dentro de Android: las herramientas reales se ejecutan en el backend Node conectado. El APK no será plenamente operativo hasta desplegar ese backend y configurar URL/token en el primer inicio.
+## Límites verificados
+
+- La interfaz consulta las herramientas anunciadas por el servidor MCP REA.
+- Las llamadas MCP se envían al motor real; no se presentan respuestas inventadas.
+- Crear un proyecto todavía no equivale a generar y compilar una aplicación completa.
+- El APK no contiene el motor REA: el motor se instala y ejecuta en Termux.
