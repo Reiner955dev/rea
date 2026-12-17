@@ -33,6 +33,11 @@ public final class MainActivity extends Activity {
         prefs = getSharedPreferences("orbit_config", MODE_PRIVATE);
         apiBase = prefs.getString("api_base", DEFAULT_API_BASE);
         apiToken = prefs.getString("api_token", "");
+        if (apiBase.contains("onrender.com")) {
+            apiBase = DEFAULT_API_BASE;
+            apiToken = "";
+            prefs.edit().putString("api_base", apiBase).remove("api_token").apply();
+        }
         verifyAndLaunch(apiBase, apiToken);
     }
 
