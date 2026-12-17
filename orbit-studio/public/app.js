@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const state = { tools: [], selected: null, busy: false };
+const state = { tools: [], skills: [], selected: null, busy: false };
 
 function toast(message) {
   const el = $("#toast");
@@ -25,6 +25,7 @@ function showView(name) {
   const labels = { overview: "Panel principal", agents: "Agentes REA", tools: "Herramientas MCP", projects: "Proyectos" };
   $("#page-name").textContent = labels[name] || "Orbit Studio";
   if (name === "tools") loadTools();
+  if (name === "agents") loadSkills();
 }
 
 async function health() {
@@ -69,6 +70,38 @@ function selectTool(tool) {
   $("#run-tool").disabled = false;
   $("#tool-result").textContent = "Listo para ejecutar. Revisa los argumentos antes de continuar.";
   renderTools();
+}
+
+async function loadSkills() {
+  const grid = $("#skills-grid");
+  if (!grid) return;
+  grid.innerHTML = '<div class="empty-state">Leyendo skills reales del repositorio REA…</div>';
+  try {
+    const response = await fetch("/api/skills");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "No se pudo leer el catálogo de skills.");
+    state.skills = data.skills || [];
+    grid.replaceChildren();
+    for (const skill of state.skills) {
+      const card = document.createElement("article");
+      card.className = "agent-card";
+      const icon = document.createElement("span");
+      icon.className = "agent-icon purple";
+      icon.textContent = "✳";
+      const title = document.createElement("h3");
+      title.textContent = skill.name;
+      const description = document.createElement("p");
+      description.textContent = skill.description;
+      const label = document.createElement("span");
+      label.className = "capability";
+      label.textContent = "Skill REA real";
+      card.append(icon, title, description, label);
+      grid.append(card);
+    }
+    if (!state.skills.length) grid.textContent = "No se encontraron archivos SKILL.md.";
+  } catch (error) {
+    grid.textContent = error.message;
+  }
 }
 
 async function loadTools() {
