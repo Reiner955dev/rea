@@ -18,12 +18,12 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-const API_TOKEN_KEY = "orbit.api.token.session";
+const API_TOKEN_KEY = "orbit.api.token";
 
 async function apiFetch(url, options = {}) {
   const send = () => {
     const headers = new Headers(options.headers || {});
-    const token = sessionStorage.getItem(API_TOKEN_KEY);
+    const token = localStorage.getItem(API_TOKEN_KEY);
     if (token) headers.set("Authorization", `Bearer ${token}`);
     return fetch(url, { ...options, headers, cache: options.cache || "no-store" });
   };
@@ -31,16 +31,8 @@ async function apiFetch(url, options = {}) {
   let response = await send();
   if (response.status !== 401) return response;
 
-  sessionStorage.removeItem(API_TOKEN_KEY);
-  const token = window.prompt("Orbit Studio necesita el token de acceso configurado en Render. Pégalo aquí. Se conservará solo durante esta sesión.");
-  if (!token?.trim()) return response;
-
-  sessionStorage.setItem(API_TOKEN_KEY, token.trim());
-  response = await send();
-  if (response.status === 401) {
-    sessionStorage.removeItem(API_TOKEN_KEY);
-    toast("Token incorrecto. Revisa el valor en Render e inténtalo de nuevo.");
-  }
+  showSettings();
+  setConnection(false, "Falta configurar el token de acceso");
   return response;
 }
 
@@ -314,22 +306,71 @@ if (promptInput) {
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
 $("#refresh-tools").addEventListener("click", loadTools);
-$("#reconfigure").addEventListener("click", () => {
-  if (window.OrbitNative?.reconfigure) {
-    window.OrbitNative.reconfigure();
+function showSettings() {
+  $("#api-token").value = localStorage.getItem(API_TOKEN_KEY) || "";
+  $("#connection-test").textContent = "Guarda el token y pulsa «Verificar conexión».";
+  $("#settings-backdrop").hidden = false;
+}
+function hideSettings() { $("#settings-backdrop").hidden = true; }
+async function verifyConnection() {
+  const token = $("#api-token").value.trim();
+  if (!token) {
+    $("#connection-test").textContent = "Falta el token de Render.";
     return;
   }
-  sessionStorage.removeItem(API_TOKEN_KEY);
-  const token = window.prompt("Pega el token de acceso configurado en Render. Se conservará solo durante esta sesión.");
-  if (token?.trim()) {
-    sessionStorage.setItem(API_TOKEN_KEY, token.trim());
-    health();
-    if ($("#view-tools").classList.contains("active")) loadTools();
-    if ($("#view-projects").classList.contains("active")) {
-      loadSkills();
-      loadTools();
+  $("#connection-test").textContent = "Comprobando autenticación y motor REA…";
+  const headers = { Authorization: `Bearer ${token}` };
+  try {
+    const response = await fetch("/api/health", { headers, cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      $("#connection-test").textContent = "Token rechazado (HTTP 401). Revisa ORBIT_API_TOKEN en Render.";
+      return;
     }
+    if (response.status === 503) {
+      $("#connection-test").textContent = `Token aceptado; servidor accesible, pero REA no inició: ${data.error || "error MCP"}`;
+      setConnection(false, "Servidor accesible · REA con error");
+      return;
+    }
+    if (!response.ok || !data.engine) throw new Error(data.error || `HTTP ${response.status}`);
+    if (data.engine.connected) {
+      $("#connection-test").textContent = `Conexión correcta: servidor y REA activos · ${data.engine.toolCount} herramientas MCP.`;
+      setConnection(true, `REA conectado · ${data.engine.toolCount} herramientas`);
+    } else {
+      $("#connection-test").textContent = `Token aceptado; servidor activo, pero REA no está conectado: ${data.engine.error || "sin detalles"}`;
+      setConnection(false, "Servidor accesible · REA desconectado");
+    }
+  } catch (error) {
+    $("#connection-test").textContent = `No se pudo verificar: ${error.message}`;
+    setConnection(false, "No se pudo verificar la conexión");
   }
+}
+$("#reconfigure").addEventListener("click", () => {
+  if (window.OrbitNative?.reconfigure) { window.OrbitNative.reconfigure(); return; }
+  showSettings();
+});
+$("#settings-close").addEventListener("click", hideSettings);
+$("#settings-backdrop").addEventListener("click", event => {
+  if (event.target.id === "settings-backdrop") hideSettings();
+});
+$("#save-settings").addEventListener("click", async () => {
+  const token = $("#api-token").value.trim();
+  if (!token) { toast("Pega primero el token de Render."); return; }
+  localStorage.setItem(API_TOKEN_KEY, token);
+  $("#connection-test").textContent = "Configuración guardada en este navegador. Verificando…";
+  await verifyConnection();
+  if (!$("#connection-test").textContent.includes("rechazado") && !$("#connection-test").textContent.includes("No se pudo verificar")) {
+    await health();
+    if ($("#view-tools").classList.contains("active")) await loadTools();
+    if ($("#view-projects").classList.contains("active")) await Promise.all([loadSkills(), loadTools()]);
+  }
+});
+$("#test-connection").addEventListener("click", verifyConnection);
+$("#clear-settings").addEventListener("click", () => {
+  localStorage.removeItem(API_TOKEN_KEY);
+  $("#api-token").value = "";
+  $("#connection-test").textContent = "Token eliminado de este navegador.";
+  setConnection(false, "Token eliminado");
 });
 $("#run-tool").addEventListener("click", runSelectedTool);
 health();
