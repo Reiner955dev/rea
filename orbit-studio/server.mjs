@@ -10,7 +10,8 @@ const host = process.env.ORBIT_HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 4173);
 const staticFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
-  ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],\n  ["/native-config.js", ["native-config.js", "text/javascript; charset=utf-8"]],
+  ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
+  ["/native-config.js", ["native-config.js", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
 ]);
 
@@ -164,6 +165,9 @@ const bridge = new ReaMcpBridge();
 
 function sendJson(response, status, data) {
   response.writeHead(status, {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "Authorization, Content-Type",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
@@ -182,6 +186,18 @@ async function readJson(request) {
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
+
+  if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
+    response.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-headers": "Authorization, Content-Type", "access-control-allow-methods": "GET, POST, OPTIONS" });
+    return response.end();
+  }
+  if (request.method === "GET" && url.pathname === "/healthz") {
+    return sendJson(response, 200, { status: "ok", app: "Orbit Studio" });
+  }
+  const apiToken = process.env.ORBIT_API_TOKEN;
+  if (url.pathname.startsWith("/api/") && apiToken && request.headers.authorization !== `Bearer ${apiToken}`) {
+    return sendJson(response, 401, { error: "Token de acceso ausente o incorrecto." });
+  }
 
   if (request.method === "GET" && url.pathname === "/api/health") {
     return sendJson(response, 200, {
