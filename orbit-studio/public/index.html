@@ -112,6 +112,18 @@
       </section>
     </main>
   </div>
+
+  <div class="settings-backdrop" id="settings-backdrop" hidden>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-heading"><div><div class="eyebrow">CONFIGURACIÓN</div><h2 id="settings-title">Conexión con REA</h2></div><button class="settings-close" id="settings-close" type="button" aria-label="Cerrar">×</button></div>
+      <p class="settings-help">Pega aquí el token ORBIT_API_TOKEN que configuraste en Render. Se guarda únicamente en este navegador y no se envía a GitHub.</p>
+      <label for="api-token">Token de acceso</label>
+      <input id="api-token" type="password" autocomplete="off" placeholder="Pega tu token de Render">
+      <div class="settings-actions"><button class="primary-button" id="save-settings" type="button">Guardar configuración</button><button class="subtle-button" id="test-connection" type="button">Verificar conexión</button></div>
+      <div class="connection-test" id="connection-test" role="status">Aún no se ha verificado la conexión.</div>
+      <div class="settings-footer"><span>El token se almacena localmente en este dispositivo.</span><button class="text-button" id="clear-settings" type="button">Borrar token guardado</button></div>
+    </section>
+  </div>
   <div id="toast" class="toast" role="status"></div>
 </body>
 </html>
