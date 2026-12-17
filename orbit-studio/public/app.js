@@ -30,12 +30,23 @@ function showView(name) {
 
 async function health() {
   try {
-    const response = await fetch("/api/health");
-    const data = await response.json();
-    setConnection(data.engine.connected, data.engine.connected ? "Motor REA conectado" : "Motor REA disponible al iniciar");
-    if (data.engine.error) $("#engine-detail").textContent = data.engine.error.slice(0, 80);
-  } catch {
-    setConnection(false, "Servidor local no disponible");
+    const response = await fetch("/api/health", { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401) throw new Error("Token incorrecto o ausente. Pulsa el botón de configuración para revisarlo.");
+      throw new Error(data.error || `El servidor respondió con error HTTP ${response.status}.`);
+    }
+    const connected = Boolean(data.engine?.connected);
+    setConnection(connected, connected
+      ? `REA conectado · ${data.engine.toolCount || 0} herramientas`
+      : "Servidor accesible, pero REA no inició");
+    $("#tool-count").textContent = data.engine?.toolCount ?? "—";
+    if (data.engine?.error) $("#engine-detail").textContent = data.engine.error.slice(0, 120);
+    if (!connected && data.engine?.error) toast(data.engine.error);
+  } catch (error) {
+    setConnection(false, error.message || "No se pudo contactar el servidor.");
+    $("#engine-detail").textContent = error.message || "Comprueba la conexión.";
+    toast(error.message || "No se pudo conectar con Orbit Studio.");
   }
 }
 
@@ -162,5 +173,9 @@ async function runSelectedTool() {
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
 $("#refresh-tools").addEventListener("click", loadTools);
+$("#reconfigure").addEventListener("click", () => {
+  if (window.OrbitNative?.reconfigure) window.OrbitNative.reconfigure();
+  else toast("La configuración del servidor se cambia desde la aplicación Android.");
+});
 $("#run-tool").addEventListener("click", runSelectedTool);
 health();
