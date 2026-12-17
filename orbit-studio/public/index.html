@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0a0f1b">
   <meta name="description" content="Orbit Studio: centro de trabajo local para agentes y herramientas REA.">
   <title>Orbit Studio</title>
+  <link rel="icon" type="image/svg+xml" href="orbit-logo.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="native-config.js"></script>
   <script src="app.js" defer></script>
@@ -14,7 +15,7 @@
   <div class="shell">
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="Orbit Studio inicio">
-        <span class="brand-mark">O</span>
+        <img class="brand-logo" src="orbit-logo.svg" alt="">
         <span><strong>ORBIT</strong><small>STUDIO</small></span>
       </a>
       <div class="workspace-label">ESPACIO DE TRABAJO</div>
@@ -36,7 +37,8 @@
         <div class="crumb">Workspace <span>/</span> <strong id="page-name">Panel principal</strong></div>
         <div class="top-actions">
           <span class="connection"><i id="top-dot"></i><span id="top-status">Comprobando motor</span></span>
-          <button class="avatar" title="Orbit Studio">O</button>
+          <button class="reconfigure-button" id="reconfigure" type="button" title="Configurar conexión">Conexión</button>
+          <span class="avatar" title="Orbit Studio"><img src="orbit-logo.svg" alt=""></span>
         </div>
       </header>
 
@@ -47,7 +49,7 @@
             <h1>Construye algo <span>extraordinario.</span></h1>
             <p>Coordina herramientas REA, inspecciona proyectos y prepara tu flujo de desarrollo desde un solo lugar.</p>
           </div>
-          <div class="orbit-art" aria-hidden="true"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-core">O</div></div>
+          <div class="orbit-art" aria-hidden="true"><img src="orbit-logo.svg" alt=""></div>
         </div>
 
         <div class="stat-grid">
@@ -56,13 +58,13 @@
           <article class="stat-card"><span class="stat-icon blue">▧</span><div><small>Proyectos locales</small><strong>0</strong><em>Conecta un workspace en próximas versiones</em></div></article>
         </div>
 
-        <div class="section-heading"><div><h2>Centro de operaciones</h2><p>Accede a las funciones principales de Orbit Studio.</p></div><span class="live-tag"><i></i> LOCAL</span></div>
+        <div class="section-heading"><div><h2>Centro de operaciones</h2><p>Accede a las funciones principales de Orbit Studio.</p></div><span class="live-tag"><i></i> ORBIT</span></div>
         <div class="action-grid">
           <button class="action-card" data-go="agents"><span class="action-icon purple">✳</span><strong>Agentes REA</strong><p>Explora las herramientas disponibles para análisis e inspección.</p><b>Explorar agentes <span>↗</span></b></button>
           <button class="action-card" data-go="tools"><span class="action-icon teal">⌘</span><strong>Explorador MCP</strong><p>Consulta esquemas y ejecuta herramientas REA de forma controlada.</p><b>Abrir herramientas <span>↗</span></b></button>
           <button class="action-card" data-go="projects"><span class="action-icon blue">▧</span><strong>Proyectos</strong><p>Prepara el espacio de trabajo para tus aplicaciones y código.</p><b>Ver proyectos <span>↗</span></b></button>
         </div>
-        <div class="notice"><span>ⓘ</span><div><strong>Conexión real, sin simulaciones</strong><p>La interfaz consulta el servidor MCP local de REA. Si el motor no está compilado o no puede arrancar, Orbit Studio mostrará el error en lugar de inventar agentes o resultados.</p></div></div>
+        <div class="notice"><span>ⓘ</span><div><strong>Conexión real, sin simulaciones</strong><p>La interfaz consulta el servidor REA configurado. Si el servidor o el motor MCP no responden, Orbit Studio mostrará el error real en lugar de inventar agentes o resultados.</p></div></div>
       </section>
 
       <section class="page" id="view-agents">
