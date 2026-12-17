@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     branch: orbit-studio
-    buildCommand: npm ci && npm run build:cached
+    buildCommand: npm ci && npm run compile && npm run build:cached
     startCommand: node orbit-studio/server.mjs
     healthCheckPath: /healthz
     envVars:
