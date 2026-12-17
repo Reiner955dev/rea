@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -190,6 +190,26 @@ const server = createServer(async (request, response) => {
       engine: bridge.status(),
       runtime: process.version,
     });
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/skills") {
+    try {
+      const root = path.join(repoRoot, ".agents", "skills");
+      const entries = await readdir(root, { withFileTypes: true });
+      const skills = await Promise.all(entries.filter(entry => entry.isDirectory()).map(async entry => {
+        try {
+          const source = await readFile(path.join(root, entry.name, "SKILL.md"), "utf8");
+          const name = source.match(/^name:\s*(.+)$/m)?.[1]?.trim() || entry.name;
+          const description = source.match(/^description:\s*(.+)$/m)?.[1]?.trim() || "Skill disponible en el repositorio REA.";
+          return { name, description };
+        } catch {
+          return null;
+        }
+      }));
+      return sendJson(response, 200, { skills: skills.filter(Boolean) });
+    } catch (error) {
+      return sendJson(response, 500, { error: \`No se pudo leer el catálogo de skills REA: \${error.message}\` });
+    }
   }
 
   if (request.method === "GET" && url.pathname === "/api/tools") {
