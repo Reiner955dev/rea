@@ -208,7 +208,7 @@ const server = createServer(async (request, response) => {
       }));
       return sendJson(response, 200, { skills: skills.filter(Boolean) });
     } catch (error) {
-      return sendJson(response, 500, { error: \`No se pudo leer el catálogo de skills REA: \${error.message}\` });
+      return sendJson(response, 500, { error: `No se pudo leer el catálogo de skills REA: ${error.message}` });
     }
   }
 
