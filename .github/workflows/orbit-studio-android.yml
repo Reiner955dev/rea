@@ -33,7 +33,7 @@ jobs:
           unzip -t "$apk"
           unzip -l "$apk" | grep -q 'assets/index.html'
           unzip -l "$apk" | grep -q 'assets/native-config.js'
-          aapt dump badging "$apk" | grep -q "package: name='dev.orbitstudio'"
+          node -e "const x=JSON.parse(require('fs').readFileSync('orbit-studio/android/app/build/outputs/apk/debug/output-metadata.json')); if(x.applicationId!=='dev.orbitstudio') process.exit(1)"
       - uses: actions/upload-artifact@v4
         with:
           name: orbit-studio-debug-apk
