@@ -14,6 +14,7 @@ Desde la raíz del repositorio:
 
 ```bash
 npm ci
+npm run compile
 npm run build:cached
 cd orbit-studio
 npm run check
