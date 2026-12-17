@@ -1,0 +1,1 @@
+Los recursos web se copian desde orbit-studio/public durante la compilación Gradle. native-config.js se carga antes de app.js desde index.html.
