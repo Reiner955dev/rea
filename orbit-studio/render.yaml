@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: orbit-studio-rea
+    runtime: node
+    plan: free
+    region: oregon
+    branch: orbit-studio
+    buildCommand: npm ci && npm run build:cached
+    startCommand: node orbit-studio/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: ORBIT_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: ORBIT_API_TOKEN
+        generateValue: true
