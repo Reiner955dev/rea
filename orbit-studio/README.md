@@ -30,10 +30,9 @@ La interfaz inicia el proceso local `node scripts/rea.mjs mcp` cuando se consult
 - El servidor escucha en `127.0.0.1` por defecto; no está expuesto a Internet.
 - No existe endpoint para ejecutar comandos arbitrarios del sistema.
 - Las llamadas se limitan a herramientas anunciadas por REA.
-- No se guardan claves ni datos en la interfaz.
+- El backend no guarda credenciales; la app Android almacena la URL y el token localmente en las preferencias privadas del dispositivo.
 - Los perfiles de agente son categorías de trabajo, no modelos de lenguaje autónomos.
 - La conversación con un LLM, editor de archivos, administración de proyectos y compilación Gradle todavía no están integrados.
-- No se afirma que el sistema compile APKs hasta implementar y verificar esa etapa.
 
 ## Licencia
 
