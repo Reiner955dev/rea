@@ -33,7 +33,7 @@ jobs:
           unzip -t "$apk"
           unzip -l "$apk" | grep -q 'assets/index.html'
           unzip -l "$apk" | grep -q 'assets/native-config.js'
-          aapt dump badging "$apk" | grep -q 'package: name=\x27dev.orbitstudio\x27'
+          aapt dump badging "$apk" | grep -q "package: name='dev.orbitstudio'"
       - uses: actions/upload-artifact@v4
         with:
           name: orbit-studio-debug-apk
