@@ -216,11 +216,11 @@ function renderProjects() {
 }
 function analyzeProject(project) {
   const words = (project.name + " " + project.prompt).toLowerCase()
-    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .split(/[^a-z0-9]+/).filter(word => word.length > 2);
   const matches = state.tools.map(tool => {
     const haystack = (tool.name + " " + (tool.description || "")).toLowerCase()
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const score = words.reduce((sum, word) => sum + (haystack.includes(word) ? 1 : 0), 0);
     return { tool, score };
   }).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,8);
