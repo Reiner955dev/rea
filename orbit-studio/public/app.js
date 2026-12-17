@@ -1,5 +1,14 @@
 const $ = selector => document.querySelector(selector);
-const state = { tools: [], skills: [], selected: null, busy: false };
+const state = { tools: [], skills: [], selected: null, busy: false, projects: loadProjects() };
+
+function loadProjects() {
+  try { return JSON.parse(localStorage.getItem("orbit.projects.v1") || "[]"); }
+  catch { return []; }
+}
+function saveProjects() {
+  try { localStorage.setItem("orbit.projects.v1", JSON.stringify(state.projects)); }
+  catch { toast("No se pudo guardar el proyecto en este dispositivo."); }
+}
 
 function toast(message) {
   const el = $("#toast");
@@ -26,6 +35,7 @@ function showView(name) {
   $("#page-name").textContent = labels[name] || "Orbit Studio";
   if (name === "tools") loadTools();
   if (name === "agents") loadSkills();
+  if (name === "projects") { loadSkills(); loadTools(); renderProjects(); }
 }
 
 async function health() {
@@ -168,6 +178,111 @@ async function runSelectedTool() {
     $("#run-tool").disabled = !state.selected;
     $("#run-tool").innerHTML = 'Ejecutar herramienta <span>→</span>';
   }
+}
+
+
+function renderProjects() {
+  const list = $("#projects-list");
+  const total = $("#project-total");
+  if (!list || !total) return;
+  total.textContent = `${state.projects.length} proyecto${state.projects.length === 1 ? "" : "s"}`;
+  list.replaceChildren();
+  if (!state.projects.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "Todavía no hay proyectos. Describe tu primera aplicación arriba.";
+    list.append(empty);
+    return;
+  }
+  for (const project of state.projects) {
+    const card = document.createElement("article");
+    card.className = "project-card";
+    const heading = document.createElement("h3");
+    heading.textContent = project.name;
+    const date = document.createElement("small");
+    date.textContent = new Date(project.createdAt).toLocaleString();
+    const description = document.createElement("p");
+    description.textContent = project.prompt;
+    const status = document.createElement("span");
+    status.className = "pill";
+    status.textContent = "Plan preparado · REA";
+    const open = document.createElement("button");
+    open.className = "subtle-button";
+    open.textContent = "Ver análisis";
+    open.addEventListener("click", () => analyzeProject(project));
+    card.append(heading, date, description, status, open);
+    list.append(card);
+  }
+}
+function analyzeProject(project) {
+  const words = (project.name + " " + project.prompt).toLowerCase()
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .split(/[^a-z0-9]+/).filter(word => word.length > 2);
+  const matches = state.tools.map(tool => {
+    const haystack = (tool.name + " " + (tool.description || "")).toLowerCase()
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    const score = words.reduce((sum, word) => sum + (haystack.includes(word) ? 1 : 0), 0);
+    return { tool, score };
+  }).filter(item => item.score > 0).sort((a,b) => b.score-a.score).slice(0,8);
+  const panel = $("#project-analysis");
+  panel.hidden = false;
+  panel.replaceChildren();
+  const title = document.createElement("h2");
+  title.textContent = "Análisis de capacidades REA";
+  const intro = document.createElement("p");
+  intro.textContent = state.tools.length
+    ? "Estas son las herramientas reales del catálogo REA cuyas descripciones coinciden con tu solicitud. Selecciona una para revisar sus argumentos antes de ejecutarla."
+    : "No se pudo obtener el catálogo de herramientas REA. Comprueba la conexión e inténtalo de nuevo.";
+  panel.append(title,intro);
+  if (!matches.length && state.tools.length) {
+    const none = document.createElement("p");
+    none.textContent = "No encontré una coincidencia clara en los nombres o descripciones de las herramientas disponibles. Revisa las skills REA y el catálogo MCP.";
+    panel.append(none);
+  }
+  for (const item of matches) {
+    const row = document.createElement("div");
+    row.className = "project-tool-match";
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = item.tool.name;
+    const desc = document.createElement("p");
+    desc.textContent = item.tool.description || "Sin descripción publicada.";
+    info.append(name,desc);
+    const action = document.createElement("button");
+    action.className = "subtle-button";
+    action.textContent = "Revisar herramienta";
+    action.addEventListener("click", () => {
+      showView("tools");
+      selectTool(item.tool);
+      $("#tool-result").textContent = "Herramienta seleccionada desde el proyecto. Completa y verifica los argumentos antes de ejecutarla.";
+    });
+    row.append(info,action);
+    panel.append(row);
+  }
+  const note = document.createElement("p");
+  note.className = "project-disclaimer";
+  note.textContent = "Nota: este análisis local relaciona palabras de tu descripción con las herramientas publicadas por REA; no es una respuesta generada por un modelo ni significa que la aplicación ya esté construida o compilada.";
+  panel.append(note);
+  $("#project-rea-status").textContent = state.tools.length ? `REA · ${state.tools.length} herramientas` : "REA no disponible";
+}
+async function createProject() {
+  const name = $("#project-name").value.trim();
+  const prompt = $("#project-prompt").value.trim();
+  if (!name || !prompt) { toast("Escribe un nombre y describe la aplicación."); return; }
+  const project = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, prompt, createdAt: new Date().toISOString() };
+  state.projects.unshift(project);
+  saveProjects();
+  renderProjects();
+  $("#project-rea-status").textContent = "Consultando REA…";
+  await Promise.allSettled([loadSkills(),loadTools()]);
+  analyzeProject(project);
+  toast("Proyecto creado. Revisa las capacidades REA encontradas.");
+}
+const promptInput = $("#project-prompt");
+if (promptInput) {
+  promptInput.addEventListener("input", () => { $("#prompt-count").textContent = `${promptInput.value.length} / 6000`; });
+  $("#create-project").addEventListener("click", createProject);
+  renderProjects();
 }
 
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
