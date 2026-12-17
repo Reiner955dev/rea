@@ -28,7 +28,7 @@
           <span class="status-dot" id="side-dot"></span>
           <div><strong>Motor REA</strong><small id="side-status">Sin conectar</small></div>
         </div>
-        <div class="version">ORBIT STUDIO <span>v0.1.0</span></div>
+        <div class="version">ORBIT STUDIO <span>v0.3.0</span></div>
       </div>
     </aside>
 
@@ -55,7 +55,7 @@
         <div class="stat-grid">
           <article class="stat-card"><span class="stat-icon cyan">⌘</span><div><small>Herramientas MCP</small><strong id="tool-count">—</strong><em>Descubiertas desde REA</em></div></article>
           <article class="stat-card"><span class="stat-icon violet">✳</span><div><small>Motor de agentes</small><strong id="engine-state">Desconectado</strong><em id="engine-detail">Esperando conexión</em></div></article>
-          <article class="stat-card"><span class="stat-icon blue">▧</span><div><small>Proyectos locales</small><strong>0</strong><em>Conecta un workspace en próximas versiones</em></div></article>
+          <article class="stat-card"><span class="stat-icon blue">▧</span><div><small>Proyectos locales</small><strong>0</strong><em>Proyectos guardados en este dispositivo</em></div></article>
         </div>
 
         <div class="section-heading"><div><h2>Centro de operaciones</h2><p>Accede a las funciones principales de Orbit Studio.</p></div><span class="live-tag"><i></i> ORBIT</span></div>
@@ -95,8 +95,20 @@
       </section>
 
       <section class="page" id="view-projects">
-        <div class="page-intro"><div class="eyebrow">WORKSPACE</div><h1>Proyectos</h1><p>El área de proyectos se conectará al editor, sistema de archivos y compilador en etapas posteriores.</p></div>
-        <div class="project-empty"><div class="project-empty-icon">▧</div><h2>Prepara tu primer proyecto</h2><p>La siguiente etapa añadirá un workspace seguro, editor de archivos, plantillas Android y ejecución de Gradle.</p><span class="pill">En desarrollo</span></div>
+        <div class="page-intro"><div class="eyebrow">REA PROJECT WORKSPACE</div><h1>Crear una aplicación</h1><p>Describe lo que quieres construir. Orbit organizará el proyecto y buscará capacidades disponibles en el motor REA para comenzar.</p></div>
+        <div class="project-builder">
+          <div class="builder-main">
+            <label for="project-name">Nombre del proyecto</label>
+            <input id="project-name" maxlength="60" placeholder="Ej. Mi aplicación de música">
+            <label for="project-prompt">¿Qué aplicación quieres crear?</label>
+            <textarea id="project-prompt" maxlength="6000" rows="7" placeholder="Describe tu aplicación, sus pantallas, funciones y para qué plataforma la quieres…"></textarea>
+            <div class="builder-footer"><span id="prompt-count">0 / 6000</span><button class="primary-button" id="create-project">Crear proyecto y analizar con REA <span>→</span></button></div>
+          </div>
+          <aside class="builder-aside"><div class="agent-symbol">✳</div><strong>Construcción asistida por REA</strong><p>Orbit consulta las skills y herramientas MCP que REA expone realmente. No inventa agentes ni simula compilaciones.</p><div class="pill" id="project-rea-status">Esperando descripción</div></aside>
+        </div>
+        <div id="project-analysis" class="project-analysis" hidden></div>
+        <div class="section-heading project-heading"><div><h2>Tus proyectos</h2><p>Guardados localmente en este dispositivo.</p></div><span class="pill" id="project-total">0 proyectos</span></div>
+        <div id="projects-list" class="projects-list"><div class="empty-state">Todavía no hay proyectos. Describe tu primera aplicación arriba.</div></div>
       </section>
     </main>
   </div>
